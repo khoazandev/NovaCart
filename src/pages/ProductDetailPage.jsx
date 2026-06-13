@@ -1,11 +1,12 @@
 import { Link, useParams } from 'react-router-dom'
 import { useCart } from '../context/CartContext.jsx'
-import { products } from '../data/products.js'
+import { useProducts } from '../context/ProductContext.jsx'
 import { formatCurrency } from '../utils/formatCurrency.js'
 
 function ProductDetailPage() {
   const { productId } = useParams()
   const { addItem } = useCart()
+  const { products } = useProducts()
   const product = products.find((item) => item.id === Number(productId))
 
   if (!product) {

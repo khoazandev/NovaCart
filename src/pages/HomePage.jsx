@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom'
 import ProductCard from '../components/product/ProductCard.jsx'
-import { products } from '../data/products.js'
+import { useProducts } from '../context/ProductContext.jsx'
 
 function HomePage() {
+  const { products } = useProducts()
   const featuredProducts = products.slice(0, 3)
 
   return (

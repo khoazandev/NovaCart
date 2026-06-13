@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import ProductCard from '../components/product/ProductCard.jsx'
 import ProductFilters from '../components/product/ProductFilters.jsx'
-import { products } from '../data/products.js'
+import { useProducts } from '../context/ProductContext.jsx'
 
 function ProductsPage() {
+  const { products } = useProducts()
   const [searchTerm, setSearchTerm] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('all')
   const [sortBy, setSortBy] = useState('featured')
@@ -11,7 +12,7 @@ function ProductsPage() {
 
   const categories = useMemo(() => {
     return [...new Set(products.map((product) => product.category))].sort()
-  }, [])
+  }, [products])
 
   const visibleProducts = useMemo(() => {
     const normalizedSearch = searchTerm.trim().toLowerCase()
@@ -39,7 +40,7 @@ function ProductsPage() {
 
       return firstProduct.id - secondProduct.id
     })
-  }, [searchTerm, selectedCategory, sortBy])
+  }, [products, searchTerm, selectedCategory, sortBy])
 
   function clearFilters() {
     setSearchTerm('')

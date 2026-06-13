@@ -138,6 +138,15 @@ h3 {
   background: #e7f4f2;
 }
 
+.user-greeting {
+  max-width: 180px;
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .button {
   display: inline-flex;
   align-items: center;
@@ -694,6 +703,201 @@ h3 {
   font-size: 0.85rem;
 }
 
+.auth-card {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  padding: 2rem;
+}
+
+.auth-card > p {
+  color: var(--color-text-muted);
+}
+
+.auth-card .eyebrow {
+  color: var(--color-primary);
+}
+
+.auth-form {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.form-error {
+  margin-bottom: 0;
+  color: #b42318;
+  font-weight: 700;
+}
+
+.auth-submit {
+  width: 100%;
+}
+
+.auth-switch {
+  margin: 1.25rem 0 0;
+  text-align: center;
+}
+
+.auth-switch a {
+  color: var(--color-primary);
+  font-weight: 800;
+}
+
+.auth-switch a:hover {
+  color: var(--color-primary-dark);
+}
+
+.admin-page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.admin-layout {
+  display: grid;
+  grid-template-columns: 380px minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.admin-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.admin-stat {
+  display: grid;
+  gap: 0.35rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  padding: 1rem;
+}
+
+.admin-stat span {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.admin-stat strong {
+  font-size: 1.25rem;
+}
+
+.admin-form,
+.admin-table-card {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.admin-form {
+  padding: 1.25rem;
+}
+
+.admin-form-header,
+.admin-table-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.admin-form-header h2,
+.admin-table-header h2 {
+  margin-bottom: 0;
+}
+
+.admin-table-header {
+  padding: 1.25rem 1.25rem 0;
+}
+
+.admin-table-header span {
+  color: var(--color-text-muted);
+  font-weight: 700;
+}
+
+.admin-form-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+.admin-description-field textarea {
+  width: 100%;
+  resize: vertical;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 0.8rem;
+}
+
+.admin-description-field textarea:focus {
+  border-color: var(--color-primary);
+  outline: 3px solid rgba(18, 109, 102, 0.15);
+}
+
+.admin-submit {
+  width: 100%;
+  margin-top: 1rem;
+}
+
+.admin-table-wrap {
+  overflow-x: auto;
+}
+
+.admin-empty-state {
+  display: grid;
+  min-height: 220px;
+  place-items: center;
+  padding: 2rem;
+  border-top: 1px solid var(--color-border);
+  text-align: center;
+}
+
+.admin-empty-state p {
+  max-width: 360px;
+  color: var(--color-text-muted);
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 680px;
+}
+
+.admin-table th,
+.admin-table td {
+  padding: 1rem 1.25rem;
+  border-top: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.admin-table th {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.admin-actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.danger-text {
+  color: #b42318;
+}
+
+.danger-text:hover {
+  color: #7a271a;
+}
+
 .site-footer {
   border-top: 1px solid var(--color-border);
   background: var(--color-surface);
@@ -726,6 +930,10 @@ h3 {
   .main-nav {
     order: 3;
     width: 100%;
+  }
+
+  .header-actions {
+    margin-left: auto;
   }
 
   .nav-link {
@@ -772,6 +980,24 @@ h3 {
     grid-column: auto;
   }
 
+  .auth-card {
+    padding: 1.25rem;
+  }
+
+  .admin-page-header,
+  .admin-form-header,
+  .admin-table-header {
+    flex-direction: column;
+  }
+
+  .admin-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .cart-item {
     grid-template-columns: 88px minmax(0, 1fr);
   }
@@ -789,5 +1015,11 @@ h3 {
     align-items: flex-start;
     justify-content: center;
     padding: 1rem 0;
+  }
+}
+
+@media (max-width: 520px) {
+  .admin-stats {
+    grid-template-columns: 1fr;
   }
 }

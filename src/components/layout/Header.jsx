@@ -1,4 +1,5 @@
 import { NavLink } from 'react-router-dom'
+import { useAuth } from '../../context/AuthContext.jsx'
 import { useCart } from '../../context/CartContext.jsx'
 
 const navigationItems = [
@@ -8,6 +9,7 @@ const navigationItems = [
 ]
 
 function Header() {
+  const { user, isAuthenticated, logout } = useAuth()
   const { totalItems } = useCart()
 
   return (
@@ -29,15 +31,36 @@ function Header() {
               {item.path === '/cart' ? `Cart (${totalItems})` : item.label}
             </NavLink>
           ))}
+          {isAuthenticated && (
+            <NavLink
+              to="/admin"
+              className={({ isActive }) =>
+                isActive ? 'nav-link nav-link-active' : 'nav-link'
+              }
+            >
+              Admin
+            </NavLink>
+          )}
         </nav>
 
         <div className="header-actions">
-          <NavLink to="/login" className="text-link">
-            Login
-          </NavLink>
-          <NavLink to="/register" className="button button-small">
-            Register
-          </NavLink>
+          {isAuthenticated ? (
+            <>
+              <span className="user-greeting">Hi, {user.name}</span>
+              <button type="button" className="text-button" onClick={logout}>
+                Logout
+              </button>
+            </>
+          ) : (
+            <>
+              <NavLink to="/login" className="text-link">
+                Login
+              </NavLink>
+              <NavLink to="/register" className="button button-small">
+                Register
+              </NavLink>
+            </>
+          )}
         </div>
       </div>
     </header>
