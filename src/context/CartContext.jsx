@@ -1,85 +1,45 @@
 import { createContext, useContext, useEffect, useMemo, useReducer } from 'react'
+import {
+  cartReducer,
+  initialCartState,
+  isValidCartItem,
+  syncCartItems,
+} from '../utils/cartReducer.js'
 import { calculateCartTotals } from '../utils/cartTotals.js'
+import { useProducts } from './ProductContext.jsx'
 
 const CartContext = createContext(null)
 const CART_STORAGE_KEY = 'novacart_cart'
 
-const initialState = {
-  items: [],
-}
-
-function loadCartFromStorage() {
+function loadCartFromStorage(products) {
   try {
     const storedCart = window.localStorage.getItem(CART_STORAGE_KEY)
-    const parsedCart = storedCart ? JSON.parse(storedCart) : initialState
+    const parsedCart = storedCart ? JSON.parse(storedCart) : initialCartState
 
-    return Array.isArray(parsedCart.items) ? parsedCart : initialState
-  } catch {
-    return initialState
-  }
-}
-
-function cartReducer(state, action) {
-  switch (action.type) {
-    case 'ADD_ITEM': {
-      const product = action.payload
-      const existingItem = state.items.find((item) => item.id === product.id)
-
-      if (existingItem) {
-        return {
-          ...state,
-          items: state.items.map((item) =>
-            item.id === product.id
-              ? { ...item, quantity: Math.min(item.quantity + 1, item.stock) }
-              : item,
-          ),
-        }
-      }
-
-      return {
-        ...state,
-        items: [...state.items, { ...product, quantity: 1 }],
-      }
+    if (!parsedCart || !Array.isArray(parsedCart.items)) {
+      return initialCartState
     }
 
-    case 'REMOVE_ITEM':
-      return {
-        ...state,
-        items: state.items.filter((item) => item.id !== action.payload),
-      }
-
-    case 'INCREASE_QUANTITY':
-      return {
-        ...state,
-        items: state.items.map((item) =>
-          item.id === action.payload
-            ? { ...item, quantity: Math.min(item.quantity + 1, item.stock) }
-            : item,
-        ),
-      }
-
-    case 'DECREASE_QUANTITY':
-      return {
-        ...state,
-        items: state.items
-          .map((item) =>
-            item.id === action.payload
-              ? { ...item, quantity: item.quantity - 1 }
-              : item,
-          )
-          .filter((item) => item.quantity > 0),
-      }
-
-    case 'CLEAR_CART':
-      return initialState
-
-    default:
-      return state
+    const validItems = parsedCart.items.filter(isValidCartItem)
+    return {
+      items: syncCartItems(validItems, products),
+    }
+  } catch {
+    return initialCartState
   }
 }
 
 export function CartProvider({ children }) {
-  const [state, dispatch] = useReducer(cartReducer, initialState, loadCartFromStorage)
+  const { products } = useProducts()
+  const [state, dispatch] = useReducer(
+    cartReducer,
+    products,
+    loadCartFromStorage,
+  )
+
+  useEffect(() => {
+    dispatch({ type: 'SYNC_WITH_PRODUCTS', payload: products })
+  }, [products])
 
   useEffect(() => {
     try {

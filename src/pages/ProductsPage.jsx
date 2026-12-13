@@ -25,6 +25,10 @@ function ProductsPage() {
       return matchesSearch && matchesCategory
     })
 
+    if (sortBy === 'featured') {
+      return filteredProducts
+    }
+
     return [...filteredProducts].sort((firstProduct, secondProduct) => {
       if (sortBy === 'name-asc') {
         return firstProduct.name.localeCompare(secondProduct.name)
@@ -38,7 +42,7 @@ function ProductsPage() {
         return secondProduct.price - firstProduct.price
       }
 
-      return firstProduct.id - secondProduct.id
+      return 0
     })
   }, [products, searchTerm, selectedCategory, sortBy])
 
@@ -78,13 +82,16 @@ function ProductsPage() {
 
         <div className="catalog-summary">
           <p>
-            Showing {visibleProducts.length}{' '}
-            {visibleProducts.length === 1 ? 'product' : 'products'}
+            {isLoading
+              ? 'Loading products...'
+              : `Showing ${visibleProducts.length} ${
+                  visibleProducts.length === 1 ? 'product' : 'products'
+                }`}
           </p>
         </div>
 
         {isLoading ? (
-          <div className="state-box">
+          <div className="state-box" role="status" aria-live="polite">
             <h2>Loading products...</h2>
             <p>Please wait while the catalog is prepared.</p>
           </div>

@@ -4,30 +4,35 @@ const fields = [
     label: 'Full name',
     type: 'text',
     placeholder: 'Nguyen Van A',
+    autoComplete: 'name',
   },
   {
     id: 'email',
     label: 'Email',
     type: 'email',
     placeholder: 'you@example.com',
+    autoComplete: 'email',
   },
   {
     id: 'phone',
     label: 'Phone',
     type: 'tel',
     placeholder: '0912345678',
+    autoComplete: 'tel',
   },
   {
     id: 'address',
     label: 'Address',
     type: 'text',
     placeholder: '123 Nguyen Trai Street',
+    autoComplete: 'street-address',
   },
   {
     id: 'city',
     label: 'City',
     type: 'text',
     placeholder: 'Ho Chi Minh City',
+    autoComplete: 'address-level2',
   },
 ]
 
@@ -44,6 +49,7 @@ function CheckoutForm({ formValues, errors, isSubmitting, onChange, onSubmit }) 
               id={field.id}
               name={field.id}
               type={field.type}
+              autoComplete={field.autoComplete}
               value={formValues[field.id]}
               onChange={onChange}
               placeholder={field.placeholder}
@@ -51,7 +57,7 @@ function CheckoutForm({ formValues, errors, isSubmitting, onChange, onSubmit }) 
               aria-invalid={Boolean(errors[field.id])}
             />
             {errors[field.id] && (
-              <p className="field-error" id={`${field.id}-error`}>
+              <p className="field-error" id={`${field.id}-error`} role="alert">
                 {errors[field.id]}
               </p>
             )}

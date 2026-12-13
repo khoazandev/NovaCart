@@ -24,11 +24,12 @@ management, forms, and UI states are easy to explain in interviews.
 - Home page with featured products
 - Product listing with search, category filter, sort, loading state, and empty state
 - Product detail page with dynamic route params
-- Shopping cart with add, remove, increase/decrease quantity, totals, and localStorage persistence
-- Mock checkout with customer form validation, order summary, and order success page
-- Mock authentication with register, login, logout, and protected routes
-- Mock admin dashboard with product stats, add/edit/delete/reset product management, and localStorage products
-- Responsive layout using plain CSS
+- Shopping cart synced with the product catalog (price updates, stock clamping, removed items) and localStorage persistence
+- Mock checkout with logged-in user pre-fill, customer form validation, stock deduction, per-user last order storage, and order success page
+- Mock authentication with roles (`customer` default, `admin` guard), salted SHA-256 password hashing via Web Crypto (`crypto.subtle`), and protected routes
+- Role-gated admin dashboard (`/admin`) with product stats, add/edit/delete/reset product management, and localStorage products
+- Layout-level React Error Boundary and lazy-loaded routes with `React.lazy` + `Suspense`
+- Responsive layout using plain CSS (zero external hero image dependencies)
 
 ## Folder Structure
 
@@ -71,6 +72,25 @@ Preview production build:
 npm run preview
 ```
 
+Lint and test:
+
+```bash
+npm run lint
+npm test
+```
+
+## Demo Admin Account & Mock Auth
+
+New accounts registered via `/register` receive the default `customer` role and can access `/checkout` and `/order-success`, but cannot see the **Admin** navigation link or open `/admin`.
+
+A demo admin account is seeded automatically for testing `/admin`:
+
+- **Email:** `admin@novacart.demo`
+- **Password:** `admin123`
+- **Role:** `admin`
+
+Passwords are **never** stored in plain text in `localStorage`—they are hashed with a per-user random salt using `SHA-256` via the browser Web Crypto API (`crypto.subtle`). This is still **client-side mock authentication** for frontend practice only and must not be treated as production security (production apps require backend authentication, slow password KDFs such as Argon2/bcrypt, and server-side RBAC).
+
 ## Demo Flow
 
 1. Browse products at `/products`.
@@ -79,7 +99,7 @@ npm run preview
 4. Add products to the cart.
 5. Register or login with a mock account.
 6. Go to checkout and place a mock order.
-7. Open `/admin` after login to add, edit, delete, or reset products.
+7. Login with the seeded demo admin account (`admin@novacart.demo` / `admin123`) and open `/admin` to add, edit, delete, or reset products.
 
 ## Interview Talking Points
 

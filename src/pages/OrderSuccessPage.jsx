@@ -1,20 +1,25 @@
 import { Link, useLocation } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext.jsx'
 import { formatCurrency } from '../utils/formatCurrency.js'
+import { getLastOrderStorageKey, isValidOrder } from '../utils/orderStorage.js'
 
-const LAST_ORDER_KEY = 'novacart_last_order'
-
-function getStoredOrder() {
+function getStoredOrder(userId) {
   try {
-    const storedOrder = window.localStorage.getItem(LAST_ORDER_KEY)
-    return storedOrder ? JSON.parse(storedOrder) : null
+    const storedOrder = window.localStorage.getItem(
+      getLastOrderStorageKey(userId),
+    )
+    const parsedOrder = storedOrder ? JSON.parse(storedOrder) : null
+    return isValidOrder(parsedOrder) ? parsedOrder : null
   } catch {
     return null
   }
 }
 
 function OrderSuccessPage() {
+  const { user } = useAuth()
   const location = useLocation()
-  const order = location.state?.order || getStoredOrder()
+  const stateOrder = location.state?.order
+  const order = isValidOrder(stateOrder) ? stateOrder : getStoredOrder(user?.id)
 
   if (!order) {
     return (

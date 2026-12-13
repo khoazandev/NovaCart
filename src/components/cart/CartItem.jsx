@@ -15,7 +15,11 @@ function CartItem({ item, onIncrease, onDecrease, onRemove }) {
         </div>
 
         <div className="cart-item-actions">
-          <div className="quantity-control" aria-label={`${item.name} quantity`}>
+          <div
+            className="quantity-control"
+            role="group"
+            aria-label={`${item.name} quantity`}
+          >
             <button
               type="button"
               onClick={() => onDecrease(item.id)}
@@ -37,6 +41,7 @@ function CartItem({ item, onIncrease, onDecrease, onRemove }) {
           <button
             type="button"
             className="text-button"
+            aria-label={`Remove ${item.name} from cart`}
             onClick={() => onRemove(item.id)}
           >
             Remove

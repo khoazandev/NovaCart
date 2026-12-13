@@ -2,53 +2,26 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import CheckoutForm from '../components/checkout/CheckoutForm.jsx'
 import OrderSummary from '../components/checkout/OrderSummary.jsx'
+import { useAuth } from '../context/AuthContext.jsx'
 import { useCart } from '../context/CartContext.jsx'
-import { calculateCartTotals } from '../utils/cartTotals.js'
+import { useProducts } from '../context/ProductContext.jsx'
+import { getLastOrderStorageKey } from '../utils/orderStorage.js'
+import { validateCheckoutForm } from '../utils/validation.js'
 
-const LAST_ORDER_KEY = 'novacart_last_order'
-
-const initialFormValues = {
-  fullName: '',
-  email: '',
-  phone: '',
-  address: '',
-  city: '',
-}
-
-function validateCheckoutForm(values) {
-  const nextErrors = {}
-  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-
-  if (!values.fullName.trim()) {
-    nextErrors.fullName = 'Full name is required.'
-  }
-
-  if (!values.email.trim()) {
-    nextErrors.email = 'Email is required.'
-  } else if (!emailPattern.test(values.email)) {
-    nextErrors.email = 'Please enter a valid email address.'
-  }
-
-  if (!values.phone.trim()) {
-    nextErrors.phone = 'Phone number is required.'
-  } else if (values.phone.trim().length < 8) {
-    nextErrors.phone = 'Phone number must have at least 8 characters.'
-  }
-
-  if (!values.address.trim()) {
-    nextErrors.address = 'Address is required.'
-  }
-
-  if (!values.city.trim()) {
-    nextErrors.city = 'City is required.'
-  }
-
-  return nextErrors
-}
-
-function createOrder(items, totals, customer) {
+function createInitialFormValues(user) {
   return {
-    id: `NC${Date.now()}`,
+    fullName: user?.name ?? '',
+    email: user?.email ?? '',
+    phone: '',
+    address: '',
+    city: '',
+  }
+}
+
+function createOrder(items, totals, customer, userId) {
+  return {
+    id: `NC-${crypto.randomUUID()}`,
+    userId: userId ?? null,
     items,
     totals,
     customer,
@@ -57,12 +30,16 @@ function createOrder(items, totals, customer) {
 }
 
 function CheckoutPage() {
-  const { items, clearCart } = useCart()
+  const { user } = useAuth()
+  const { deductStock } = useProducts()
+  const { items, subtotal, totalItems, shippingFee, total, clearCart } = useCart()
   const navigate = useNavigate()
-  const [formValues, setFormValues] = useState(initialFormValues)
+  const [formValues, setFormValues] = useState(() =>
+    createInitialFormValues(user),
+  )
   const [errors, setErrors] = useState({})
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const totals = calculateCartTotals(items)
+  const totals = { subtotal, totalItems, shippingFee, total }
 
   function handleChange(event) {
     const { name, value } = event.target
@@ -83,6 +60,10 @@ function CheckoutPage() {
   function handleSubmit(event) {
     event.preventDefault()
 
+    if (isSubmitting) {
+      return
+    }
+
     const validationErrors = validateCheckoutForm(formValues)
     setErrors(validationErrors)
 
@@ -92,20 +73,29 @@ function CheckoutPage() {
 
     setIsSubmitting(true)
 
-    const order = createOrder(items, totals, {
-      fullName: formValues.fullName.trim(),
-      email: formValues.email.trim(),
-      phone: formValues.phone.trim(),
-      address: formValues.address.trim(),
-      city: formValues.city.trim(),
-    })
+    const order = createOrder(
+      items,
+      totals,
+      {
+        fullName: formValues.fullName.trim(),
+        email: formValues.email.trim(),
+        phone: formValues.phone.trim(),
+        address: formValues.address.trim(),
+        city: formValues.city.trim(),
+      },
+      user?.id,
+    )
 
     try {
-      window.localStorage.setItem(LAST_ORDER_KEY, JSON.stringify(order))
+      window.localStorage.setItem(
+        getLastOrderStorageKey(user?.id),
+        JSON.stringify(order),
+      )
     } catch {
       // The success page still receives the order through router state.
     }
 
+    deductStock(items)
     clearCart()
     navigate('/order-success', { state: { order } })
   }

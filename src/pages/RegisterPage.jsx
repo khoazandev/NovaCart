@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
+import { emailPattern, getSafeRedirectPath } from '../utils/validation.js'
 
 const initialFormValues = {
   name: '',
@@ -12,11 +13,14 @@ const initialFormValues = {
 function RegisterPage() {
   const { isAuthenticated, register } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
   const [formValues, setFormValues] = useState(initialFormValues)
   const [error, setError] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const redirectPath = getSafeRedirectPath(location.state?.from)
 
   if (isAuthenticated) {
-    return <Navigate to="/" replace />
+    return <Navigate to={redirectPath} replace />
   }
 
   function handleChange(event) {
@@ -32,11 +36,22 @@ function RegisterPage() {
     }
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
 
-    if (!formValues.name.trim() || !formValues.email.trim() || !formValues.password) {
+    if (isSubmitting) {
+      return
+    }
+
+    const trimmedEmail = formValues.email.trim()
+
+    if (!formValues.name.trim() || !trimmedEmail || !formValues.password) {
       setError('Name, email, and password are required.')
+      return
+    }
+
+    if (!emailPattern.test(trimmedEmail)) {
+      setError('Please enter a valid email address.')
       return
     }
 
@@ -50,14 +65,16 @@ function RegisterPage() {
       return
     }
 
-    const result = register(formValues)
+    setIsSubmitting(true)
+    const result = await register(formValues)
+    setIsSubmitting(false)
 
     if (!result.success) {
       setError(result.message)
       return
     }
 
-    navigate('/')
+    navigate(redirectPath, { replace: true })
   }
 
   return (
@@ -75,6 +92,7 @@ function RegisterPage() {
                 id="register-name"
                 name="name"
                 type="text"
+                autoComplete="name"
                 value={formValues.name}
                 onChange={handleChange}
                 placeholder="Nguyen Van A"
@@ -87,6 +105,7 @@ function RegisterPage() {
                 id="register-email"
                 name="email"
                 type="email"
+                autoComplete="email"
                 value={formValues.email}
                 onChange={handleChange}
                 placeholder="you@example.com"
@@ -99,6 +118,7 @@ function RegisterPage() {
                 id="register-password"
                 name="password"
                 type="password"
+                autoComplete="new-password"
                 value={formValues.password}
                 onChange={handleChange}
                 placeholder="At least 6 characters"
@@ -111,21 +131,33 @@ function RegisterPage() {
                 id="register-confirm-password"
                 name="confirmPassword"
                 type="password"
+                autoComplete="new-password"
                 value={formValues.confirmPassword}
                 onChange={handleChange}
                 placeholder="Repeat your password"
               />
             </div>
 
-            {error && <p className="form-error">{error}</p>}
+            {error && (
+              <p className="form-error" role="alert">
+                {error}
+              </p>
+            )}
 
-            <button type="submit" className="button auth-submit">
-              Create account
+            <button
+              type="submit"
+              className="button auth-submit"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? 'Creating account...' : 'Create account'}
             </button>
           </form>
 
           <p className="auth-switch">
-            Already have an account? <Link to="/login">Login</Link>
+            Already have an account?{' '}
+            <Link to="/login" state={location.state}>
+              Login
+            </Link>
           </p>
         </div>
       </div>

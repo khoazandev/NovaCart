@@ -9,7 +9,7 @@ const navigationItems = [
 ]
 
 function Header() {
-  const { user, isAuthenticated, logout } = useAuth()
+  const { user, isAuthenticated, isAdmin, logout } = useAuth()
   const { totalItems } = useCart()
 
   return (
@@ -24,6 +24,7 @@ function Header() {
             <NavLink
               key={item.path}
               to={item.path}
+              end={item.path === '/'}
               className={({ isActive }) =>
                 isActive ? 'nav-link nav-link-active' : 'nav-link'
               }
@@ -31,7 +32,7 @@ function Header() {
               {item.path === '/cart' ? `Cart (${totalItems})` : item.label}
             </NavLink>
           ))}
-          {isAuthenticated && (
+          {isAdmin && (
             <NavLink
               to="/admin"
               className={({ isActive }) =>

@@ -7,6 +7,8 @@ function CartPage() {
   const {
     items,
     subtotal,
+    shippingFee,
+    total,
     totalItems,
     increaseQuantity,
     decreaseQuantity,
@@ -55,6 +57,8 @@ function CartPage() {
 
           <CartSummary
             subtotal={subtotal}
+            shippingFee={shippingFee}
+            total={total}
             totalItems={totalItems}
             onClearCart={clearCart}
           />

@@ -5,9 +5,9 @@ import { formatCurrency } from '../utils/formatCurrency.js'
 
 function ProductDetailPage() {
   const { productId } = useParams()
-  const { addItem } = useCart()
+  const { items, addItem } = useCart()
   const { products } = useProducts()
-  const product = products.find((item) => item.id === Number(productId))
+  const product = products.find((item) => String(item.id) === String(productId))
 
   if (!product) {
     return (
@@ -23,6 +23,10 @@ function ProductDetailPage() {
     )
   }
 
+  const cartItem = items.find((item) => String(item.id) === String(product.id))
+  const isOutOfStock = product.stock <= 0
+  const isMaxInCart = Boolean(cartItem && cartItem.quantity >= product.stock)
+
   return (
     <section className="page-section">
       <div className="container detail-layout">
@@ -33,16 +37,21 @@ function ProductDetailPage() {
           <p className="product-price">{formatCurrency(product.price)}</p>
           <p>{product.description}</p>
           <div className="detail-meta">
-            <span>{product.rating.toFixed(1)} rating</span>
+            <span>{Number(product.rating ?? 0).toFixed(1)} rating</span>
             <span>{product.stock} items available</span>
           </div>
           <div className="detail-actions">
             <button
               type="button"
               className="button"
+              disabled={isOutOfStock || isMaxInCart}
               onClick={() => addItem(product)}
             >
-              Add to cart
+              {isOutOfStock
+                ? 'Out of stock'
+                : isMaxInCart
+                  ? 'Max in cart'
+                  : 'Add to cart'}
             </button>
             <Link to="/products" className="button button-secondary">
               Back to catalog

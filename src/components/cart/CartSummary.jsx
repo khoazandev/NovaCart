@@ -2,9 +2,13 @@ import { Link } from 'react-router-dom'
 import { calculateShippingFee } from '../../utils/cartTotals.js'
 import { formatCurrency } from '../../utils/formatCurrency.js'
 
-function CartSummary({ subtotal, totalItems, onClearCart }) {
-  const shippingFee = calculateShippingFee(subtotal)
-  const total = subtotal + shippingFee
+function CartSummary({
+  subtotal,
+  totalItems,
+  shippingFee = calculateShippingFee(subtotal),
+  total = subtotal + shippingFee,
+  onClearCart,
+}) {
 
   return (
     <aside className="cart-summary">

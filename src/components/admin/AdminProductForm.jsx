@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 
 const emptyProductForm = {
   name: '',
@@ -25,14 +25,11 @@ function getFormValues(product) {
 }
 
 function AdminProductForm({ editingProduct, onSubmit, onCancelEdit }) {
-  const [formValues, setFormValues] = useState(getFormValues(editingProduct))
+  const [formValues, setFormValues] = useState(() =>
+    getFormValues(editingProduct),
+  )
   const [error, setError] = useState('')
   const isEditing = Boolean(editingProduct)
-
-  useEffect(() => {
-    setFormValues(getFormValues(editingProduct))
-    setError('')
-  }, [editingProduct])
 
   function handleChange(event) {
     const { name, value } = event.target
@@ -50,20 +47,25 @@ function AdminProductForm({ editingProduct, onSubmit, onCancelEdit }) {
   function handleSubmit(event) {
     event.preventDefault()
 
-    const price = Number(formValues.price)
-    const stock = Number(formValues.stock)
+    const rawPrice = formValues.price.trim()
+    const rawStock = formValues.stock.trim()
 
     if (
       !formValues.name.trim() ||
       !formValues.category.trim() ||
       !formValues.imageLabel.trim() ||
-      !formValues.description.trim()
+      !formValues.description.trim() ||
+      !rawPrice ||
+      !rawStock
     ) {
       setError('Please fill in all product fields.')
       return
     }
 
-    if (Number.isNaN(price) || price <= 0) {
+    const price = Number(rawPrice)
+    const stock = Number(rawStock)
+
+    if (!Number.isFinite(price) || price <= 0) {
       setError('Price must be greater than 0.')
       return
     }
@@ -74,7 +76,7 @@ function AdminProductForm({ editingProduct, onSubmit, onCancelEdit }) {
     }
 
     onSubmit({
-      id: editingProduct?.id ?? Date.now(),
+      id: editingProduct?.id ?? crypto.randomUUID(),
       name: formValues.name.trim(),
       category: formValues.category.trim(),
       price,
@@ -181,7 +183,11 @@ function AdminProductForm({ editingProduct, onSubmit, onCancelEdit }) {
         </div>
       </div>
 
-      {error && <p className="form-error">{error}</p>}
+      {error && (
+        <p className="form-error" role="alert">
+          {error}
+        </p>
+      )}
 
       <button type="submit" className="button admin-submit">
         {isEditing ? 'Save product' : 'Add product'}

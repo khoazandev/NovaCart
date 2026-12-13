@@ -42,6 +42,7 @@ function AdminProductTable({ products, onEdit, onDelete }) {
                       <button
                         type="button"
                         className="text-button"
+                        aria-label={`Edit ${product.name}`}
                         onClick={() => onEdit(product)}
                       >
                         Edit
@@ -49,6 +50,7 @@ function AdminProductTable({ products, onEdit, onDelete }) {
                       <button
                         type="button"
                         className="text-button danger-text"
+                        aria-label={`Delete ${product.name}`}
                         onClick={() => onDelete(product.id)}
                       >
                         Delete

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
+import { getSafeRedirectPath } from '../utils/validation.js'
 
 const initialFormValues = {
   email: '',
@@ -13,7 +14,8 @@ function LoginPage() {
   const location = useLocation()
   const [formValues, setFormValues] = useState(initialFormValues)
   const [error, setError] = useState('')
-  const redirectPath = location.state?.from?.pathname || '/'
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const redirectPath = getSafeRedirectPath(location.state?.from)
 
   if (isAuthenticated) {
     return <Navigate to={redirectPath} replace />
@@ -32,15 +34,21 @@ function LoginPage() {
     }
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
+
+    if (isSubmitting) {
+      return
+    }
 
     if (!formValues.email.trim() || !formValues.password) {
       setError('Email and password are required.')
       return
     }
 
-    const result = login(formValues)
+    setIsSubmitting(true)
+    const result = await login(formValues)
+    setIsSubmitting(false)
 
     if (!result.success) {
       setError(result.message)
@@ -65,6 +73,7 @@ function LoginPage() {
                 id="login-email"
                 name="email"
                 type="email"
+                autoComplete="email"
                 value={formValues.email}
                 onChange={handleChange}
                 placeholder="you@example.com"
@@ -77,21 +86,33 @@ function LoginPage() {
                 id="login-password"
                 name="password"
                 type="password"
+                autoComplete="current-password"
                 value={formValues.password}
                 onChange={handleChange}
                 placeholder="Enter your password"
               />
             </div>
 
-            {error && <p className="form-error">{error}</p>}
+            {error && (
+              <p className="form-error" role="alert">
+                {error}
+              </p>
+            )}
 
-            <button type="submit" className="button auth-submit">
-              Login
+            <button
+              type="submit"
+              className="button auth-submit"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? 'Signing in...' : 'Login'}
             </button>
           </form>
 
           <p className="auth-switch">
-            New to NovaCart? <Link to="/register">Create an account</Link>
+            New to NovaCart?{' '}
+            <Link to="/register" state={location.state}>
+              Create an account
+            </Link>
           </p>
         </div>
       </div>

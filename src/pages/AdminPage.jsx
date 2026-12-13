@@ -100,6 +100,7 @@ function AdminPage() {
 
         <div className="admin-layout">
           <AdminProductForm
+            key={editingProduct ? `edit-${editingProduct.id}` : 'new'}
             editingProduct={editingProduct}
             onSubmit={handleSubmit}
             onCancelEdit={() => setEditingProduct(null)}
